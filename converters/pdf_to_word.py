@@ -1,43 +1,26 @@
-from pdf2docx import Converter
-import os
+"""Convert a PDF in a working directory unique to the request."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import streamlit as st
+from pdf2docx import Converter
+
 
 def convert_pdf_to_word(pdf_file):
-    """
-    Convert PDF to Word document
-    Uses pdf2docx library for accurate conversion
-    """
     try:
-        # Save PDF temporarily
-        with open("temp.pdf", "wb") as f:
-            f.write(pdf_file.read())
-        
-        # Convert PDF to DOCX
-        cv = Converter("temp.pdf")
-        cv.convert("temp.docx", start=0, end=None)
-        cv.close()
-        
-        # Read converted DOCX
-        with open("temp.docx", "rb") as f:
-            docx_data = f.read()
-        
-        # Cleanup temporary files
-        try:
-            os.remove("temp.pdf")
-            os.remove("temp.docx")
-        except:
-            pass
-            
-        return docx_data
-        
-    except Exception as e:
-        st.error(f"Conversion failed: {str(e)}")
-        # Cleanup on error
-        try:
-            if os.path.exists("temp.pdf"):
-                os.remove("temp.pdf")
-            if os.path.exists("temp.docx"):
-                os.remove("temp.docx")
-        except:
-            pass
+        with TemporaryDirectory() as work_dir:
+            source = Path(work_dir) / "input.pdf"
+            output = Path(work_dir) / "output.docx"
+            source.write_bytes(pdf_file.read())
+
+            converter = Converter(str(source))
+            try:
+                converter.convert(str(output), start=0, end=None)
+            finally:
+                converter.close()
+
+            return output.read_bytes()
+    except Exception as exc:
+        st.error(f"Conversion failed: {exc}")
         return None

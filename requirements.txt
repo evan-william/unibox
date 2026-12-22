@@ -8,3 +8,4 @@ weasyprint
 selenium
 lxml
 pdfkit
+docx2pdf; sys_platform == "win32"
