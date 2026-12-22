@@ -5,135 +5,19 @@ from converters.excel_csv import convert_excel_to_csv, convert_csv_to_excel
 from converters.html_markdown_to_pdf import convert_markdown_to_pdf, convert_html_to_pdf, convert_url_to_pdf
 from database import track_conversion, get_file_size
 
-def render():
-    """Render Document Tools page with modern professional UI"""
-    
-    # Page header
-    st.markdown("<h2 style='margin-bottom: 1rem; text-align: center; font-size: 42px; font-weight: 800;'>Document Converter</h2>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: #888; font-size: 17px; margin-bottom: 3rem;'>Convert your documents between different formats with high quality and precision</p>", unsafe_allow_html=True)
-    
-    # Conversion selector
-    col_left, col_center, col_right = st.columns([1, 10, 1])
-    
-    with col_center:
-        col1, col2, col3 = st.columns([5, 1, 5])
-        
-        with col1:
-            from_format = st.selectbox(
-                "Convert from",
-                ["Word (DOCX)", "PDF", "Excel (XLSX)", "CSV", "Markdown (MD)", "HTML"],
-                key="from_format"
-            )
-        
-        with col2:
-            st.markdown("<div style='text-align: center; padding-top: 32px; font-size: 28px; color: #ff4757; font-weight: bold;'>→</div>", unsafe_allow_html=True)
-        
-        with col3:
-            to_options = get_conversion_options(from_format)
-            to_format = st.selectbox(
-                "Convert to",
-                to_options,
-                key="to_format"
-            )
-    
-    st.markdown("<div style='margin: 3rem 0;'></div>", unsafe_allow_html=True)
-    
-    # Render conversion interface
-    if from_format == "Word (DOCX)" and to_format == "PDF":
-        render_word_to_pdf()
-    elif from_format == "PDF" and to_format == "Word (DOCX)":
-        render_pdf_to_word()
-    elif from_format == "Excel (XLSX)" and to_format == "CSV":
-        render_excel_to_csv()
-    elif from_format == "CSV" and to_format == "Excel (XLSX)":
-        render_csv_to_excel()
-    elif from_format == "Markdown (MD)" and to_format == "PDF":
-        render_markdown_to_pdf()
-    elif from_format == "HTML" and to_format == "PDF":
-        render_html_to_pdf()
-    
-    # Features section
-    st.markdown("""
-        <div class='features-section'>
-            <div class='features-header'>
-                <h2>Why Choose UniBox for Documents?</h2>
-                <p>Professional-grade document conversion with advanced features</p>
-            </div>
-            <div class='feature-grid'>
-                <div class='feature-card'>
-                    <div class='feature-icon'>
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff4757" stroke-width="2">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        </svg>
-                    </div>
-                    <h4>Secure Processing</h4>
-                    <p>Your files are processed securely with end-to-end encryption and never stored on our servers</p>
-                </div>
-                <div class='feature-card'>
-                    <div class='feature-icon'>
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff4757" stroke-width="2">
-                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                        </svg>
-                    </div>
-                    <h4>High Quality Output</h4>
-                    <p>Advanced conversion algorithms ensure the best possible output quality with preserved formatting</p>
-                </div>
-                <div class='feature-card'>
-                    <div class='feature-icon'>
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff4757" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <polyline points="12 6 12 12 16 14"/>
-                        </svg>
-                    </div>
-                    <h4>Lightning Fast</h4>
-                    <p>Experience blazing-fast conversion speeds without any sign-up or payment required</p>
-                </div>
-                <div class='feature-card'>
-                    <div class='feature-icon'>
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff4757" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                            <polyline points="14 2 14 8 20 8"/>
-                        </svg>
-                    </div>
-                    <h4>Format Preservation</h4>
-                    <p>Maintain document structure, fonts, images, and layouts across different formats</p>
-                </div>
-                <div class='feature-card'>
-                    <div class='feature-icon'>
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff4757" stroke-width="2">
-                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-                        </svg>
-                    </div>
-                    <h4>Batch Processing</h4>
-                    <p>Convert multiple documents at once to save time and streamline your workflow</p>
-                </div>
-                <div class='feature-card'>
-                    <div class='feature-icon'>
-                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ff4757" stroke-width="2">
-                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                            <line x1="12" y1="22.08" x2="12" y2="12"/>
-                        </svg>
-                    </div>
-                    <h4>No Software Needed</h4>
-                    <p>100% online tool - no installation, registration, or downloads required to get started</p>
-                </div>
-            </div>
-        </div>
-    """, unsafe_allow_html=True)
 
-def get_conversion_options(from_format):
-    """Get available conversion options based on source format"""
-    options_map = {
-        "Word (DOCX)": ["PDF"],
-        "PDF": ["Word (DOCX)"],
-        "Excel (XLSX)": ["CSV"],
-        "CSV": ["Excel (XLSX)"],
-        "Markdown (MD)": ["PDF"],
-        "HTML": ["PDF"]
+def render():
+    conversions = {
+        "Word to PDF": render_word_to_pdf,
+        "PDF to Word": render_pdf_to_word,
+        "Excel to CSV": render_excel_to_csv,
+        "CSV to Excel": render_csv_to_excel,
+        "Markdown to PDF": render_markdown_to_pdf,
+        "HTML to PDF": render_html_to_pdf,
     }
-    return options_map.get(from_format, [])
+    conversion = st.selectbox("Conversion", tuple(conversions))
+    conversions[conversion]()
+
 
 def render_word_to_pdf():
     """Word to PDF conversion interface"""
@@ -174,7 +58,7 @@ def render_word_to_pdf():
     )
     
     if uploaded_file:
-        st.markdown(f"<div class='success-msg'>File ready: {uploaded_file.name}</div>", unsafe_allow_html=True)
+        st.text(f"Selected file: {uploaded_file.name}")
         
         col1, col2, col3 = st.columns([2, 3, 2])
         with col2:
@@ -256,7 +140,7 @@ def render_pdf_to_word():
     )
     
     if uploaded_file:
-        st.markdown(f"<div class='success-msg'>File ready: {uploaded_file.name}</div>", unsafe_allow_html=True)
+        st.text(f"Selected file: {uploaded_file.name}")
         
         col1, col2, col3 = st.columns([2, 3, 2])
         with col2:
@@ -338,7 +222,7 @@ def render_excel_to_csv():
     )
     
     if uploaded_file:
-        st.markdown(f"<div class='success-msg'>File ready: {uploaded_file.name}</div>", unsafe_allow_html=True)
+        st.text(f"Selected file: {uploaded_file.name}")
         
         col1, col2, col3 = st.columns([2, 3, 2])
         with col2:
@@ -420,7 +304,7 @@ def render_csv_to_excel():
     )
     
     if uploaded_file:
-        st.markdown(f"<div class='success-msg'>File ready: {uploaded_file.name}</div>", unsafe_allow_html=True)
+        st.text(f"Selected file: {uploaded_file.name}")
         
         col1, col2, col3 = st.columns([2, 3, 2])
         with col2:
@@ -502,7 +386,7 @@ def render_markdown_to_pdf():
     )
     
     if uploaded_file:
-        st.markdown(f"<div class='success-msg'>File ready: {uploaded_file.name}</div>", unsafe_allow_html=True)
+        st.text(f"Selected file: {uploaded_file.name}")
         
         col1, col2, col3 = st.columns([2, 3, 2])
         with col2:
@@ -587,7 +471,7 @@ def render_html_to_pdf():
         )
         
         if uploaded_file:
-            st.markdown(f"<div class='success-msg'>File ready: {uploaded_file.name}</div>", unsafe_allow_html=True)
+            st.text(f"Selected file: {uploaded_file.name}")
             
             col1, col2, col3 = st.columns([2, 3, 2])
             with col2:

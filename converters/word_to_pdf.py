@@ -1,52 +1,39 @@
-import subprocess
-import os
+"""Convert a Word document in a working directory unique to the request."""
+
 import platform
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 import streamlit as st
 
+
 def convert_word_to_pdf(docx_file):
-    """
-    Convert Word document to PDF
-    Compatible with both Windows and Linux (Streamlit Cloud)
-    """
-    # Save uploaded file temporarily
-    with open("temp_input.docx", "wb") as f:
-        f.write(docx_file.getbuffer())
-
     try:
-        # Check platform and use appropriate conversion method
-        if platform.system() == "Windows":
-            # Windows: Use docx2pdf (requires MS Word)
-            from docx2pdf import convert
-            convert("temp_input.docx", "temp_input.pdf")
-        else:
-            # Linux (Streamlit Cloud): Use LibreOffice
-            subprocess.run([
-                'lowriter', 
-                '--headless', 
-                '--convert-to', 'pdf', 
-                'temp_input.docx'
-            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        with TemporaryDirectory() as work_dir:
+            work_path = Path(work_dir)
+            source = work_path / "input.docx"
+            output = work_path / "input.pdf"
+            source.write_bytes(docx_file.getbuffer())
 
-        # Read converted PDF
-        with open("temp_input.pdf", "rb") as f:
-            pdf_data = f.read()
-            
-        # Cleanup temporary files
-        try:
-            os.remove("temp_input.docx")
-            os.remove("temp_input.pdf")
-        except:
-            pass
-            
-        return pdf_data
+            if platform.system() == "Windows":
+                from docx2pdf import convert
 
-    except Exception as e:
-        st.error(f"Conversion failed: {str(e)}")
-        # Cleanup on error
-        try:
-            os.remove("temp_input.docx")
-            if os.path.exists("temp_input.pdf"):
-                os.remove("temp_input.pdf")
-        except:
-            pass
+                convert(str(source), str(output))
+            else:
+                profile = (work_path / "libreoffice").as_uri()
+                subprocess.run(
+                    [
+                        "lowriter", f"-env:UserInstallation={profile}", "--headless",
+                        "--convert-to", "pdf", "--outdir", work_dir, str(source),
+                    ],
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=120,
+                )
+
+            return output.read_bytes()
+    except Exception as exc:
+        st.error(f"Conversion failed: {exc}")
         return None
